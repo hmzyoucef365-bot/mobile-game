@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Silken Legacy - Mobile (Fixed Controls)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        
+        body {
+            background: linear-gradient(to bottom, #0c0c1d, #1a1a2e);
+            color: #e0e0e0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .orientation-warning {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(12, 12, 29, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .orientation-warning h2 {
+            font-size: 24px;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+        }
+        
+        .orientation-warning p {
+            font-size: 18px;
+            color: #a594f9;
+            max-width: 80%;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            overflow: hidden;
+            display: none;
+        }
+        
+        #gameCanvas {
+            background: #121225;
+            display: block;
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+        }
+        
+        .ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+        
+        .health-container {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            gap: 5px;
+        }
+        
+        .health-mask {
+            width: 20px;
+            height: 8px;
+            background: #3a2c54;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .health-fill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, #ff3366, #ff6b6b);
+            transition: width 0.3s;
+        }
+        
+        .soul-container {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .soul-orb {
+            width: 18px;
+            height: 18px;
+            background: radial-gradient(circle at 30% 30%, #6a5acd, #4a3cad);
+            border-radius: 50%;
+            box-shadow: 0 0 8px #6a5acd;
+        }
+        
+        .soul-text {
+            font-size: 16px;
+            color: #a594f9;
+            text-shadow: 0 0 5px #6a5acd;
+        }
+        
+        .level-indicator {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            color: #a594f9;
+            text-shadow: 0 0 5px #6a5acd;
+            background: rgba(58, 44, 84, 0.7);
+            padding: 4px 12px;
+            border-radius: 15px;
+        }
+        
+        .inventory {
+            position: absolute;
+            bottom: 60px;
+            left: 10px;
+            display: flex;
+            gap: 6px;
+        }
+        
+        .inventory-item {
+            width: 30px;
+            height: 30px;
+            background: rgba(58, 44, 84, 0.7);
+            border: 2px solid #4a3cad;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #a594f9;
+        }
+        
+        .inventory-item.active {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 8px #ff6b6b;
+        }
+        
+        .title-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(12, 12, 29, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .game-title {
+            font-size: 36px;
+            color: #e0e0e0;
+            text-shadow: 0 0 10px #6a5acd, 0 0 20px #6a5acd;
+            margin-bottom: 15px;
+            font-weight: 300;
+            letter-spacing: 3px;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            color: #a594f9;
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 90%;
+            line-height: 1.4;
+        }
+        
+        .start-button {
+            background: linear-gradient(to bottom, #4a3cad, #3a2c54);
+            color: #e0e0e0;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(90, 60, 150, 0.5);
+            pointer-events: auto;
+        }
+        
+        .touch-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .movement-area {
+            width: 150px;
+            height: 150px;
+            position: relative;
+            pointer-events: auto;
+        }
+        
+        .joystick-base {
+            width: 80px;
+            height: 80px;
+            background: rgba(58, 44, 84, 0.7);
+            border-radius: 50%;
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            border: 2px solid #4a3cad;
+        }
+        
+        .joystick-handle {
+            width: 40px;
+            height: 40px;
+            background: rgba(106, 90, 205, 0.9);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px solid #a594f9;
+            transition: transform 0.1s;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            pointer-events: auto;
+        }
+        
+        .action-button {
+            width: 70px;
+            height: 70px;
+            background: rgba(58, 44, 84, 0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #e0e0e0;
+            border: 2px solid #4a3cad;
+            box-shadow: 0 0 10px rgba(90, 60, 150, 0.5);
+            user-select: none;
+            -webkit-user-select: none;
+            pointer-events: auto;
+        }
+        
+        .action-button.attack {
+            background: rgba(255, 51, 102, 0.7);
+            border-color: #ff6b6b;
+        }
+        
+        .action-button.special {
+            background: rgba(106, 90, 205, 0.7);
+            border-color: #a594f9;
+        }
+        
+        .action-button.jump {
+            background: rgba(90, 200, 150, 0.7);
+            border-color: #5ac896;
+        }
+        
+        .game-over, .level-complete {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(12, 12, 29, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            display: none;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .game-over-text {
+            font-size: 36px;
+            color: #ff3366;
+            text-shadow: 0 0 10px #ff3366;
+            margin-bottom: 15px;
+        }
+        
+        .level-complete-text {
+            font-size: 36px;
+            color: #6a5acd;
+            text-shadow: 0 0 10px #6a5acd;
+            margin-bottom: 15px;
+        }
+        
+        .restart-button, .next-level-button {
+            background: linear-gradient(to bottom, #4a3cad, #3a2c54);
+            color: #e0e0e0;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(90, 60, 150, 0.5);
+            pointer-events: auto;
+            margin-top: 20px;
+        }
+        
+        .boss-health-bar {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            max-width: 300px;
+            height: 15px;
+            background: #3a2c54;
+            border-radius: 8px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .boss-health-fill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, #ff3366, #ff6b6b);
+            transition: width 0.3s;
+        }
+        
+        .crafting-notification {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(58, 44, 84, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+            z-index: 20;
+            pointer-events: none;
+            max-width: 80%;
+        }
+        
+        .instructions {
+            margin-top: 10px;
+            text-align: center;
+            max-width: 90%;
+            color: #a594f9;
+            line-height: 1.4;
+            font-size: 14px;
+        }
+        
+        .door {
+            position: absolute;
+            width: 40px;
+            height: 60px;
+            background: linear-gradient(to bottom, #2a1c44, #1a0c34);
+            border: 2px solid #4a3cad;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #a594f9;
+        }
+        
+        .key-item {
+            position: absolute;
+            width: 15px;
+            height: 20px;
+            background: linear-gradient(to bottom, #ffd700, #ffaa00);
+            border-radius: 4px;
+            transform: rotate(45deg);
+            box-shadow: 0 0 8px #ffd700;
+        }
+        
+        .component-item {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle at 30% 30%, #6a5acd, #4a3cad);
+            border-radius: 50%;
+            box-shadow: 0 0 8px #6a5acd;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .attack-upgrade {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: radial-gradient(circle at 30% 30%, #ff3366, #cc1144);
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ff3366;
+            animation: pulse 1.5s infinite;
+        }
+        
+        /* Landscape orientation */
+        @media (orientation: landscape) {
+            .orientation-warning {
+                display: none;
+            }
+            
+            .game-container {
+                display: block;
+            }
+        }
+        
+        /* Portrait orientation warning */
+        @media (orientation: portrait) {
+            .orientation-warning {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="orientation-warning">
+        <h2>Please Rotate Your Device</h2>
+        <p>Silken Legacy is designed to be played in landscape mode. Please rotate your device to continue.</p>
+    </div>
+    
+    <div class="game-container">
+        <canvas id="gameCanvas"></canvas>
+        
+        <div class="ui-overlay">
+            <div class="health-container">
+                <div class="health-mask">
+                    <div class="health-fill" id="healthFill1"></div>
+                </div>
+                <div class="health-mask">
+                    <div class="health-fill" id="healthFill2"></div>
+                </div>
+                <div class="health-mask">
+                    <div class="health-fill" id="healthFill3"></div>
+                </div>
+                <div class="health-mask">
+                    <div class="health-fill" id="healthFill4"></div>
+                </div>
+                <div class="health-mask">
+                    <div class="health-fill" id="healthFill5"></div>
+                </div>
+            </div>
+            
+            <div class="soul-container">
+                <div class="soul-orb"></div>
+                <div class="soul-text" id="soulCount">0</div>
+            </div>
+            
+            <div class="level-indicator" id="levelIndicator">Level 1: Forgotten Path</div>
+            
+            <div class="inventory">
+                <div class="inventory-item" id="invKey">K</div>
+                <div class="inventory-item" id="invComponent1">C1</div>
+                <div class="inventory-item" id="invComponent2">C2</div>
+                <div class="inventory-item" id="invComponent3">C3</div>
+                <div class="inventory-item" id="invWeapon">W</div>
+            </div>
+            
+            <div class="boss-health-bar" id="bossHealthBar">
+                <div class="boss-health-fill" id="bossHealthFill"></div>
+            </div>
+            
+            <div class="touch-controls">
+                <div class="movement-area" id="movementArea">
+                    <div class="joystick-base">
+                        <div class="joystick-handle" id="joystickHandle"></div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <div class="action-button jump" id="jumpButton">JUMP</div>
+                    <div class="action-button attack" id="attackButton">ATK</div>
+                    <div class="action-button special" id="specialButton">SPC</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="title-screen" id="titleScreen">
+            <h1 class="game-title">SILKEN LEGACY</h1>
+            <p class="subtitle">A spirit awakens in the decaying Glimmerwood. Journey through treacherous levels, collect components to forge a legendary weapon, and defeat the final boss to restore light to this blighted realm.</p>
+            <p class="instructions">Use the joystick on the left to move and the buttons on the right to jump, attack, and use special abilities.</p>
+            <button class="start-button" id="startButton">BEGIN JOURNEY</button>
+        </div>
+        
+        <div class="game-over" id="gameOver">
+            <h2 class="game-over-text">YOUR LIGHT FADES</h2>
+            <p class="subtitle">The Creeping Silence has claimed another spirit.</p>
+            <button class="restart-button" id="restartButton">TRY AGAIN</button>
+        </div>
+        
+        <div class="level-complete" id="levelComplete">
+            <h2 class="level-complete-text">LEVEL COMPLETE</h2>
+            <p class="subtitle" id="levelCompleteText">You've cleared this area and found a key to the next level.</p>
+            <button class="next-level-button" id="nextLevelButton">CONTINUE</button>
+        </div>
+        
+        <div class="crafting-notification" id="craftingNotification">
+            <h3>WEAPON CRAFTED!</h3>
+            <p>You have combined the components to forge the Soulreaver!</p>
+            <p>Your attack power has greatly increased.</p>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const titleScreen = document.getElementById('titleScreen');
+        const gameOverScreen = document.getElementById('gameOver');
+        const levelCompleteScreen = document.getElementById('levelComplete');
+        const levelCompleteText = document.getElementById('levelCompleteText');
+        const startButton = document.getElementById('startButton');
+        const restartButton = document.getElementById('restartButton');
+        const nextLevelButton = document.getElementById('nextLevelButton');
+        const levelIndicator = document.getElementById('levelIndicator');
+        const bossHealthBar = document.getElementById('bossHealthBar');
+        const bossHealthFill = document.getElementById('bossHealthFill');
+        const craftingNotification = document.getElementById('craftingNotification');
+        
+        // Touch controls
+        const movementArea = document.getElementById('movementArea');
+        const joystickBase = document.querySelector('.joystick-base');
+        const joystickHandle = document.getElementById('joystickHandle');
+        const jumpButton = document.getElementById('jumpButton');
+        const attackButton = document.getElementById('attackButton');
+        const specialButton = document.getElementById('specialButton');
+        
+        // Inventory elements
+        const invKey = document.getElementById('invKey');
+        const invComponent1 = document.getElementById('invComponent1');
+        const invComponent2 = document.getElementById('invComponent2');
+        const invComponent3 = document.getElementById('invComponent3');
+        const invWeapon = document.getElementById('invWeapon');
+        
+        // Health elements
+        const healthFills = [
+            document.getElementById('healthFill1'),
+            document.getElementById('healthFill2'),
+            document.getElementById('healthFill3'),
+            document.getElementById('healthFill4'),
+            document.getElementById('healthFill5')
+        ];
+        
+        const soulCountElement = document.getElementById('soulCount');
+        
+        // Set canvas size based on screen
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        
+        let gameActive = false;
+        let currentLevel = 1;
+        let player, platforms, enemies, collectibles, doors, keys, components, attackUpgrades;
+        
+        // Fixed touch input system
+        let touchInput = {
+            left: false,
+            right: false,
+            jump: false,
+            attack: false,
+            special: false
+        };
+        
+        let soulCount = 0;
+        let playerHealth = 5;
+        let playerAttackPower = 1;
+        let hasWeapon = false;
+        let enemiesRemaining = 0;
+        let boss = null;
+        
+        // Level data - adjusted for mobile screen
+        const levels = [
+            {
+                name: "Forgotten Path",
+                platforms: [
+                    { x: 0, y: canvas.height * 0.8, width: canvas.width * 0.4, height: 20 },
+                    { x: canvas.width * 0.45, y: canvas.height * 0.8, width: canvas.width * 0.55, height: 20 },
+                    { x: canvas.width * 0.1, y: canvas.height * 0.6, width: canvas.width * 0.3, height: 20 },
+                    { x: canvas.width * 0.6, y: canvas.height * 0.6, width: canvas.width * 0.3, height: 20 },
+                    { x: canvas.width * 0.35, y: canvas.height * 0.4, width: canvas.width * 0.3, height: 20 }
+                ],
+                enemies: [
+                    { x: canvas.width * 0.2, y: canvas.height * 0.75 },
+                    { x: canvas.width * 0.5, y: canvas.height * 0.75 },
+                    { x: canvas.width * 0.4, y: canvas.height * 0.55 }
+                ],
+                collectibles: [
+                    { x: canvas.width * 0.15, y: canvas.height * 0.55 },
+                    { x: canvas.width * 0.6, y: canvas.height * 0.55 }
+                ],
+                door: { x: canvas.width * 0.9, y: canvas.height * 0.72 },
+                key: null, // Will be dropped by last enemy
+                components: [],
+                attackUpgrades: []
+            }
+        ];
+        
+        // Player class
+        class Player {
+            constructor() {
+                this.width = canvas.width * 0.04;
+                this.height = canvas.width * 0.055;
+                this.x = canvas.width * 0.1;
+                this.y = canvas.height * 0.6;
+                this.velocityX = 0;
+                this.velocityY = 0;
+                this.jumping = false;
+                this.facing = 'right';
+                this.attackCooldown = 0;
+                this.attacking = false;
+                this.specialCooldown = 0;
+                this.specialAttacking = false;
+                this.hasKey = false;
+                this.components = [false, false, false];
+                this.hasWeapon = false;
+            }
+            
+            update() {
+                // Apply gravity
+                this.velocityY += 0.5;
+                
+                // Horizontal movement from touch input
+                if (touchInput.left) {
+                    this.velocityX = -5;
+                    this.facing = 'left';
+                } else if (touchInput.right) {
+                    this.velocityX = 5;
+                    this.facing = 'right';
+                } else {
+                    this.velocityX *= 0.8; // Friction
+                }
+                
+                // Jumping from touch input
+                if (touchInput.jump && !this.jumping) {
+                    this.velocityY = -12;
+                    this.jumping = true;
+                    // Don't reset jump input here - let the button handler do it
+                }
+                
+                // Regular attack from touch input
+                if (touchInput.attack && this.attackCooldown <= 0) {
+                    this.attacking = true;
+                    this.attackCooldown = 20;
+                    // Don't reset attack input here - let the button handler do it
+                    
+                    // Check for enemy hits
+                    const attackDamage = playerAttackPower * (this.hasWeapon ? 3 : 1);
+                    enemies.forEach(enemy => {
+                        const attackRange = this.facing === 'right' ? 
+                            { x: this.x + this.width, y: this.y, width: this.width * 1.3, height: this.height } :
+                            { x: this.x - this.width * 1.3, y: this.y, width: this.width * 1.3, height: this.height };
+                            
+                        if (checkCollision(attackRange, enemy)) {
+                            enemy.takeDamage(attackDamage);
+                            if (enemy.health <= 0) {
+                                enemies.splice(enemies.indexOf(enemy), 1);
+                                enemiesRemaining--;
+                                soulCount += 1;
+                                soulCountElement.textContent = soulCount;
+                                
+                                // In level 1, drop key when all enemies are defeated
+                                if (currentLevel === 1 && enemiesRemaining === 0) {
+                                    keys.push(new Key( enemy.x, enemy.y - 20));
+                                }
+                            }
+                        }
+                    });
+                }
+                
+                // Special attack (only available with weapon) from touch input
+                if (this.hasWeapon && touchInput.special && this.specialCooldown <= 0) {
+                    this.specialAttacking = true;
+                    this.specialCooldown = 60; // Longer cooldown for special
+                    // Don't reset special input here - let the button handler do it
+                    
+                    // Create a projectile or area attack
+                    // For simplicity, we'll do an area attack
+                    enemies.forEach(enemy => {
+                        const distance = Math.sqrt(
+                            Math.pow(this.x - enemy.x, 2) + Math.pow(this.y - enemy.y, 2)
+                        );
+                        
+                        if (distance < canvas.width * 0.15) {
+                            enemy.takeDamage(2);
+                            if (enemy.health <= 0) {
+                                enemies.splice(enemies.indexOf(enemy), 1);
+                                enemiesRemaining--;
+                                soulCount += 1;
+                                soulCountElement.textContent = soulCount;
+                            }
+                        }
+                    });
+                }
+                
+                if (this.attackCooldown > 0) {
+                    this.attackCooldown--;
+                    if (this.attackCooldown <= 10) {
+                        this.attacking = false;
+                    }
+                }
+                
+                if (this.specialCooldown > 0) {
+                    this.specialCooldown--;
+                    if (this.specialCooldown <= 30) {
+                        this.specialAttacking = false;
+                    }
+                }
+                
+                // Apply velocity
+                this.x += this.velocityX;
+                this.y += this.velocityY;
+                
+                // Platform collisions
+                let onGround = false;
+                platforms.forEach(platform => {
+                    if (this.x < platform.x + platform.width &&
+                        this.x + this.width > platform.x &&
+                        this.y + this.height > platform.y &&
+                        this.y + this.height < platform.y + 10 &&
+                        this.velocityY > 0) {
+                        this.y = platform.y - this.height;
+                        this.velocityY = 0;
+                        this.jumping = false;
+                        onGround = true;
+                    }
+                });
+                
+                if (!onGround && this.velocityY === 0) {
+                    this.jumping = true;
+                }
+                
+                // Boundary checks
+                if (this.x < 0) this.x = 0;
+                if (this.x + this.width > canvas.width) this.x = canvas.width - this.width;
+                if (this.y > canvas.height) {
+                    playerHealth = 0;
+                    updateHealth();
+                    if (playerHealth <= 0) {
+                        endGame();
+                    }
+                }
+                
+                // Enemy collisions
+                enemies.forEach(enemy => {
+                    if (checkCollision(this, enemy)) {
+                        playerHealth--;
+                        updateHealth();
+                        if (playerHealth <= 0) {
+                            endGame();
+                        }
+                        // Knockback
+                        this.velocityX = enemy.x < this.x ? 10 : -10;
+                        this.velocityY = -8;
+                    }
+                });
+                
+                // Collectible collisions
+                collectibles.forEach((collectible, index) => {
+                    if (checkCollision(this, collectible)) {
+                        collectibles.splice(index, 1);
+                        soulCount += 1;
+                        soulCountElement.textContent = soulCount;
+                    }
+                });
+                
+                // Key collisions
+                keys.forEach((key, index) => {
+                    if (checkCollision(this, key)) {
+                        keys.splice(index, 1);
+                        this.hasKey = true;
+                        invKey.style.borderColor = '#ff6b6b';
+                        invKey.style.boxShadow = '0 0 8px #ff6b6b';
+                    }
+                });
+                
+                // Component collisions
+                components.forEach((component, index) => {
+                    if (checkCollision(this, component)) {
+                        components.splice(index, 1);
+                        this.components[component.id] = true;
+                        
+                        // Update inventory UI
+                        if (component.id === 0) invComponent1.style.borderColor = '#ff6b6b';
+                        if (component.id === 1) invComponent2.style.borderColor = '#ff6b6b';
+                        if (component.id === 2) invComponent3.style.borderColor = '#ff6b6b';
+                        
+                        // Check if all components are collected
+                        if (this.components[0] && this.components[1] && this.components[2] && !this.hasWeapon) {
+                            this.hasWeapon = true;
+                            playerAttackPower = 3;
+                            invWeapon.style.borderColor = '#ff6b6b';
+                            invWeapon.style.boxShadow = '0 0 8px #ff6b6b';
+                            
+                            // Show crafting notification
+                            craftingNotification.style.display = 'block';
+                            setTimeout(() => {
+                                craftingNotification.style.display = 'none';
+                            }, 3000);
+                        }
+                    }
+                });
+                
+                // Attack upgrade collisions
+                attackUpgrades.forEach((upgrade, index) => {
+                    if (checkCollision(this, upgrade)) {
+                        attackUpgrades.splice(index, 1);
+                        playerAttackPower += 0.5;
+                    }
+                });
+                
+                // Door collisions
+                doors.forEach(door => {
+                    if (checkCollision(this, door) && this.hasKey) {
+                        completeLevel();
+                    }
+                });
+            }
+            
+            draw() {
+                // Draw player body
+                ctx.fillStyle = '#2a1c44';
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                // Draw player details
+                ctx.fillStyle = '#4a3cad';
+                ctx.fillRect(this.x + 5, this.y + 5, this.width - 10, 10);
+                
+                // Draw attack effect
+                if (this.attacking) {
+                    ctx.fillStyle = this.hasWeapon ? '#ff3366' : '#6a5acd';
+                    if (this.facing === 'right') {
+                        ctx.fillRect(this.x + this.width, this.y, this.width * 1.3, this.height);
+                    } else {
+                        ctx.fillRect(this.x - this.width * 1.3, this.y, this.width * 1.3, this.height);
+                    }
+                }
+                
+                // Draw special attack effect
+                if (this.specialAttacking) {
+                    ctx.fillStyle = 'rgba(255, 51, 102, 0.3)';
+                    ctx.beginPath();
+                    ctx.arc(this.x + this.width/2, this.y + this.height/2, canvas.width * 0.15, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+        
+        // Platform class
+        class Platform {
+            constructor(x, y, width, height) {
+                this.x = x;
+                this.y = y;
+                this.width = width;
+                this.height = height;
+            }
+            
+            draw() {
+                ctx.fillStyle = '#3a2c54';
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                // Platform details
+                ctx.fillStyle = '#2a1c44';
+                ctx.fillRect(this.x, this.y, this.width, 5);
+            }
+        }
+        
+        // Enemy class
+        class Enemy {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.width = canvas.width * 0.05;
+                this.height = canvas.width * 0.05;
+                this.direction = 1;
+                this.speed = 2;
+                this.health = 2;
+            }
+            
+            takeDamage(damage) {
+                this.health -= damage;
+                // Visual feedback for damage
+                this.damageFlash = 5;
+            }
+            
+            update() {
+                this.x += this.speed * this.direction;
+                
+                // Change direction at platform edges
+                let onPlatform = false;
+                platforms.forEach(platform => {
+                    if (this.x >= platform.x && 
+                        this.x + this.width <= platform.x + platform.width &&
+                        this.y + this.height >= platform.y - 5 &&
+                        this.y + this.height <= platform.y + 5) {
+                        onPlatform = true;
+                        
+                        if (this.x <= platform.x || this.x + this.width >= platform.x + platform.width) {
+                            this.direction *= -1;
+                        }
+                    }
+                });
+                
+                if (!onPlatform) {
+                    this.direction *= -1;
+                }
+                
+                // Handle damage flash
+                if (this.damageFlash > 0) {
+                    this.damageFlash--;
+                }
+            }
+            
+            draw() {
+                // Damage flash effect
+                if (this.damageFlash > 0) {
+                    ctx.fillStyle = '#ffffff';
+                } else {
+                    ctx.fillStyle = '#ff3366';
+                }
+                
+                ctx.beginPath();
+                ctx.arc(this.x + this.width/2, this.y + this.height/2, this.width/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Enemy details
+                ctx.fillStyle = '#cc1144';
+                ctx.beginPath();
+                ctx.arc(this.x + this.width/2 - 5, this.y + this.height/2 - 5, 5, 0, Math.PI * 2);
+                ctx.arc(this.x + this.width/2 + 5, this.y + this.height/2 - 5, 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Health indicator
+                if (this.health < 2) {
+                    ctx.fillStyle = '#3a2c54';
+                    ctx.fillRect(this.x, this.y - 10, this.width, 5);
+                    ctx.fillStyle = this.health > 1 ? '#ffaa00' : '#ff3366';
+                    ctx.fillRect(this.x, this.y - 10, this.width * (this.health / 2), 5);
+                }
+            }
+        }
+        
+        // Collectible class
+        class Collectible {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.width = canvas.width * 0.025;
+                this.height = canvas.width * 0.025;
+            }
+            
+            draw() {
+                ctx.fillStyle = '#6a5acd';
+                ctx.beginPath();
+                ctx.arc(this.x + this.width/2, this.y + this.height/2, this.width/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Glow effect
+                ctx.fillStyle = '#a594f9';
+                ctx.beginPath();
+                ctx.arc(this.x + this.width/2, this.y + this.height/2, this.width/4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        // Door class
+        class Door {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.width = canvas.width * 0.075;
+                this.height = canvas.width * 0.1;
+            }
+            
+            draw() {
+                ctx.fillStyle = '#2a1c44';
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                // Door details
+                ctx.fillStyle = '#4a3cad';
+                ctx.fillRect(this.x, this.y, this.width, 10);
+                ctx.fillRect(this.x, this.y + this.height - 10, this.width, 10);
+                
+                // Door handle
+                ctx.fillStyle = '#ffd700';
+                ctx.beginPath();
+                ctx.arc(this.x + this.width - 15, this.y + this.height/2, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        // Key class
+        class Key {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.width = canvas.width * 0.025;
+                this.height = canvas.width * 0.0375;
+            }
+            
+            draw() {
+                ctx.fillStyle = '#ffd700';
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                // Key details
+                ctx.fillStyle = '#ffaa00';
+                ctx.beginPath();
+                ctx.arc(this.x + this.width/2, this.y + this.height/2, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        // Component class
+        class Component {
+            constructor(x, y, id) {
+                this.x = x;
+                this.y = y;
+                this.width = canvas.width * 0.03;
+                this.height = canvas.width * 0.03;
+                this.id = id;
+            }
+            
+            draw() {
+                ctx.fillStyle = '#6a5acd';
+                ctx.beginPath();
+                ctx.arc(this.x + this.width/2, this.y + this.height/2, this.width/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Component identifier
+                ctx.fillStyle = '#a594f9';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('C' + (this.id + 1), this.x + this.width/2, this.y + this.height/2);
+            }
+        }
+        
+        // Attack Upgrade class
+        class AttackUpgrade {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.width = canvas.width * 0.0375;
+                this.height = canvas.width * 0.0375;
+            }
+            
+            draw() {
+                ctx.fillStyle = '#ff3366';
+                ctx.beginPath();
+                ctx.arc(this.x + this.width/2, this.y + this.height/2, this.width/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Upgrade symbol
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('?', this.x + this.width/2, this.y + this.height/2);
+            }
+        }
+        
+        // Utility functions
+        function checkCollision(obj1, obj2) {
+            return obj1.x < obj2.x + obj2.width &&
+                   obj1.x + obj1.width > obj2.x &&
+                   obj1.y < obj2.y + obj2.height &&
+                   obj1.y + obj1.height > obj2.y;
+        }
+        
+        function updateHealth() {
+            healthFills.forEach((fill, index) => {
+                if (index < playerHealth) {
+                    fill.style.width = '100%';
+                } else {
+                    fill.style.width = '0%';
+                }
+            });
+        }
+        
+        function endGame() {
+            gameActive = false;
+            gameOverScreen.style.display = 'flex';
+        }
+        
+        function completeLevel() {
+            gameActive = false;
+            levelCompleteText.textContent = `You've cleared ${levels[currentLevel-1].name} and found a key to the next level.`;
+            levelCompleteScreen.style.display = 'flex';
+        }
+        
+        function loadLevel(levelNum) {
+            const level = levels[levelNum - 1];
+            currentLevel = levelNum;
+            levelIndicator.textContent = `Level ${levelNum}: ${level.name}`;
+            
+            // Reset player position but keep inventory
+            const hadKey = player ? player.hasKey : false;
+            const hadComponents = player ? player.components : [false, false, false];
+            const hadWeapon = player ? player.hasWeapon : false;
+            
+            player = new Player();
+            player.hasKey = hadKey;
+            player.components = hadComponents;
+            player.hasWeapon = hadWeapon;
+            playerAttackPower = player.hasWeapon ? 3 : 1;
+            
+            // Update inventory UI
+            invKey.style.borderColor = hadKey ? '#ff6b6b' : '#4a3cad';
+            invKey.style.boxShadow = hadKey ? '0 0 8px #ff6b6b' : 'none';
+            invComponent1.style.borderColor = hadComponents[0] ? '#ff6b6b' : '#4a3cad';
+            invComponent2.style.borderColor = hadComponents[1] ? '#ff6b6b' : '#4a3cad';
+            invComponent3.style.borderColor = hadComponents[2] ? '#ff6b6b' : '#4a3cad';
+            invWeapon.style.borderColor = hadWeapon ? '#ff6b6b' : '#4a3cad';
+            invWeapon.style.boxShadow = hadWeapon ? '0 0 8px #ff6b6b' : 'none';
+            
+            // Create platforms
+            platforms = [];
+            level.platforms.forEach(plat => {
+                platforms.push(new Platform(plat.x, plat.y, plat.width, plat.height));
+            });
+            
+            // Create enemies
+            enemies = [];
+            level.enemies.forEach(enemy => {
+                enemies.push(new Enemy(enemy.x, enemy.y));
+            });
+            enemiesRemaining = enemies.length;
+            
+            // Create collectibles
+            collectibles = [];
+            level.collectibles.forEach(coll => {
+                collectibles.push(new Collectible(coll.x, coll.y));
+            });
+            
+            // Create door
+            doors = [new Door(level.door.x, level.door.y)];
+            
+            // Create key (if not level 1 where it drops from enemies)
+            keys = [];
+            if (level.key) {
+                keys.push(new Key(level.key.x, level.key.y));
+            }
+            
+            // Create components
+            components = [];
+            level.components.forEach((comp, index) => {
+                components.push(new Component(comp.x, comp.y, index));
+            });
+            
+            // Create attack upgrades
+            attackUpgrades = [];
+            level.attackUpgrades.forEach(upgrade => {
+                attackUpgrades.push(new AttackUpgrade(upgrade.x, upgrade.y));
+            });
+        }
+        
+        function initGame() {
+            soulCount = 0;
+            playerHealth = 5;
+            updateHealth();
+            soulCountElement.textContent = soulCount;
+            
+            // Reset inventory UI
+            invKey.style.borderColor = '#4a3cad';
+            invKey.style.boxShadow = 'none';
+            invComponent1.style.borderColor = '#4a3cad';
+            invComponent2.style.borderColor = '#4a3cad';
+            invComponent3.style.borderColor = '#4a3cad';
+            invWeapon.style.borderColor = '#4a3cad';
+            invWeapon.style.boxShadow = 'none';
+            
+            loadLevel(1);
+            
+            gameActive = true;
+            gameLoop();
+        }
+        
+        function gameLoop() {
+            if (!gameActive) return;
+            
+            // Clear canvas with a subtle pattern for atmosphere
+            ctx.fillStyle = '#121225';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw background details
+            ctx.fillStyle = '#1a1a2e';
+            for (let i = 0; i < 50; i++) {
+                ctx.beginPath();
+                ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, 1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Update and draw game objects
+            platforms.forEach(platform => platform.draw());
+            collectibles.forEach(collectible => collectible.draw());
+            keys.forEach(key => key.draw());
+            components.forEach(component => component.draw());
+            attackUpgrades.forEach(upgrade => upgrade.draw());
+            doors.forEach(door => door.draw());
+            
+            enemies.forEach(enemy => {
+                enemy.update();
+                enemy.draw();
+            });
+            
+            player.update();
+            player.draw();
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // FIXED TOUCH CONTROLS IMPLEMENTATION
+        let joystickActive = false;
+        let activeTouchId = null;
+        
+        // Improved joystick implementation
+        movementArea.addEventListener('touchstart', handleTouchStart);
+        movementArea.addEventListener('touchmove', handleTouchMove);
+        movementArea.addEventListener('touchend', handleTouchEnd);
+        
+        function handleTouchStart(e) {
+            e.preventDefault();
+            if (activeTouchId === null) {
+                const touch = e.touches[0];
+                activeTouchId = touch.identifier;
+                joystickActive = true;
+                updateJoystick(touch.clientX, touch.clientY);
+            }
+        }
+        
+        function handleTouchMove(e) {
+            e.preventDefault();
+            if (!joystickActive) return;
+            
+            // Find the active touch
+            for (let i = 0; i < e.touches.length; i++) {
+                if (e.touches[i].identifier === activeTouchId) {
+                    updateJoystick(e.touches[i].clientX, e.touches[i].clientY);
+                    break;
+                }
+            }
+        }
+        
+        function handleTouchEnd(e) {
+            e.preventDefault();
+            // Check if our active touch ended
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === activeTouchId) {
+                    joystickActive = false;
+                    activeTouchId = null;
+                    resetJoystick();
+                    break;
+                }
+            }
+        }
+        
+        function updateJoystick(touchX, touchY) {
+            const rect = joystickBase.getBoundingClientRect();
+            const baseX = rect.left + rect.width / 2;
+            const baseY = rect.top + rect.height / 2;
+            
+            const deltaX = touchX - baseX;
+            const deltaY = touchY - baseY;
+            const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+            const maxDistance = rect.width / 2;
+            
+            // Calculate normalized direction
+            let dirX = 0;
+            let dirY = 0;
+            
+            if (distance > 0) {
+                dirX = deltaX / distance;
+                dirY = deltaY / distance;
+            }
+            
+            // Limit joystick handle movement
+            const limitedDistance = Math.min(distance, maxDistance);
+            const handleX = dirX * limitedDistance;
+            const handleY = dirY * limitedDistance;
+            
+            // Update joystick handle position
+            joystickHandle.style.transform = `translate(${handleX}px, ${handleY}px)`;
+            
+            // Update movement input - with deadzone
+            const deadzone = 0.3;
+            if (Math.abs(dirX) > deadzone) {
+                if (dirX > 0) {
+                    touchInput.right = true;
+                    touchInput.left = false;
+                } else {
+                    touchInput.left = true;
+                    touchInput.right = false;
+                }
+            } else {
+                touchInput.left = false;
+                touchInput.right = false;
+            }
+            
+            // Debug output
+            console.log("Joystick:", { dirX, left: touchInput.left, right: touchInput.right });
+        }
+        
+        function resetJoystick() {
+            joystickHandle.style.transform = 'translate(-50%, -50%)';
+            touchInput.left = false;
+            touchInput.right = false;
+        }
+        
+        // Improved action button implementation
+        function setupActionButton(button, action) {
+            button.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                touchInput[action] = true;
+                console.log(`${action} button pressed`);
+            });
+            
+            button.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                touchInput[action] = false;
+            });
+            
+            // Also support mouse events for testing on desktop
+            button.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                touchInput[action] = true;
+                console.log(`${action} button pressed (mouse)`);
+            });
+            
+            button.addEventListener('mouseup', (e) => {
+                e.preventDefault();
+                touchInput[action] = false;
+            });
+            
+            button.addEventListener('mouseleave', (e) => {
+                e.preventDefault();
+                touchInput[action] = false;
+            });
+        }
+        
+        // Set up action buttons
+        setupActionButton(jumpButton, 'jump');
+        setupActionButton(attackButton, 'attack');
+        setupActionButton(specialButton, 'special');
+        
+        // Prevent context menu on long press
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+        });
+        
+        // Event listeners for buttons
+        startButton.addEventListener('click', () => {
+            titleScreen.style.display = 'none';
+            initGame();
+        });
+        
+        restartButton.addEventListener('click', () => {
+            gameOverScreen.style.display = 'none';
+            initGame();
+        });
+        
+        nextLevelButton.addEventListener('click', () => {
+            levelCompleteScreen.style.display = 'none';
+            // For demo purposes, just restart level 1
+            initGame();
+        });
+        
+        // Draw title screen initially
+        ctx.fillStyle = '#121225';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Handle orientation changes
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => {
+                resizeCanvas();
+            }, 100);
+        });
+        
+        // Debug info
+        console.log("Game initialized. Controls should now work properly.");
+        console.log("Use the joystick on the left to move and the buttons on the right for actions.");
+    </script>
+</body>
+</html>
